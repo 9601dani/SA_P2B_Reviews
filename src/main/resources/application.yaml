@@ -48,3 +48,6 @@ security:
 client:
   services:
     auth-identity: ${AUTH-IDENTITY_URL:http://localhost:8081}
+    movie: ${MOVIE_URL:http://localhost:8084}
+    cinema: ${CINEMA_URL:http://localhost:8083}
+    snacks-tickets: ${SNACKS_TICKETS_URL:http://localhost:8085}

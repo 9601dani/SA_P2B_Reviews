@@ -1,10 +1,12 @@
-package com.eatsleep.reviews.review.infrastructure.persistence.entity;
+package com.eatsleep.reviews.review.infrastructure.outputadapter.persistence.entity;
 
 import com.eatsleep.reviews.review.domain.enums.ReviewTargetType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -37,6 +39,7 @@ public class ReviewDBEntity {
     @NonNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private ReviewTargetType targetType;
 
     @NonNull
