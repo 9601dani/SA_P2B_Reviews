@@ -13,6 +13,7 @@ public record ReviewResponseDto(
         String targetType,
         String title,
         int rating,
+        String userName,
         String comment,
         Instant createdAt,
         Instant updatedAt

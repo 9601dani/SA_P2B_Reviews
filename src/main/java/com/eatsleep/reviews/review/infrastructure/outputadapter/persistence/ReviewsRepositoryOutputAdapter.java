@@ -2,6 +2,7 @@ package com.eatsleep.reviews.review.infrastructure.outputadapter.persistence;
 
 import com.eatsleep.reviews.common.infrastructure.annotation.PersistenceAdapter;
 import com.eatsleep.reviews.review.application.ports.output.DeleteReviewByIdOutputPort;
+import com.eatsleep.reviews.review.application.ports.output.FindingAllReviewsByTargetIdOutputPort;
 import com.eatsleep.reviews.review.application.ports.output.FindingAllReviewsByTargetsIdsOutputPort;
 import com.eatsleep.reviews.review.application.ports.output.FindingReviewByIdOutputPort;
 import com.eatsleep.reviews.review.domain.enums.ReviewTargetType;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @PersistenceAdapter
 @RequiredArgsConstructor
 public class ReviewsRepositoryOutputAdapter implements FindingAllReviewsByTargetsIdsOutputPort, DeleteReviewByIdOutputPort,
-        FindingReviewByIdOutputPort {
+        FindingReviewByIdOutputPort, FindingAllReviewsByTargetIdOutputPort {
 
     private final ReviewDBRepository reviewDBRepository;
     private final ReviewsPersistenceMapper reviewsPersistenceMapper;
@@ -39,5 +40,13 @@ public class ReviewsRepositoryOutputAdapter implements FindingAllReviewsByTarget
     public Optional<ReviewDomainEntity> findById(UUID id) {
         return reviewDBRepository.findById(id)
                 .map(reviewsPersistenceMapper::toDomainEntity);
+    }
+
+    @Override
+    public List<ReviewDomainEntity> findAllReviewsByTargetId(UUID targetId) {
+        return reviewDBRepository.findAllByTargetId(targetId)
+                .stream()
+                .map(reviewsPersistenceMapper::toDomainEntity)
+                .toList();
     }
 }

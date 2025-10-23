@@ -3,6 +3,7 @@ package com.eatsleep.reviews.review.domain.model;
 import com.eatsleep.reviews.common.domain.annotation.DomainEntity;
 import com.eatsleep.reviews.review.domain.enums.ReviewTargetType;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -20,6 +21,8 @@ public class ReviewDomainEntity {
     private String comment;
     private Instant createdAt;
     private Instant updatedAt;
+    @Setter
+    private String userName;
 
     public ReviewDomainEntity(UUID id, UUID userId, UUID targetId, ReviewTargetType targetType, String title, int rating, String comment, Instant createdAt, Instant updatedAt) {
         this.id = id;

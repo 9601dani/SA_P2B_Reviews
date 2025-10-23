@@ -1,4 +1,4 @@
-package com.eatsleep.reviews.review.application.usecase;
+package com.eatsleep.reviews.review.application.usecase.deletereview;
 
 import com.eatsleep.reviews.common.application.annotations.UseCase;
 import com.eatsleep.reviews.common.application.exception.EntityNotFount;

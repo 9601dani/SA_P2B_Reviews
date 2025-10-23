@@ -35,7 +35,7 @@ public class ReviewRestMapper {
                 .toList();
     }
 
-    private ReviewResponseDto toReviewResponseDto(ReviewDomainEntity domain) {
+    public ReviewResponseDto toReviewResponseDto(ReviewDomainEntity domain) {
         if (domain == null) {
             return null;
         }
@@ -48,6 +48,7 @@ public class ReviewRestMapper {
                 .title(domain.getTitle())
                 .rating(domain.getRating())
                 .comment(domain.getComment())
+                .userName(domain.getUserName())
                 .createdAt(domain.getCreatedAt())
                 .updatedAt(domain.getUpdatedAt())
                 .build();

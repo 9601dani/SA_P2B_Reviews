@@ -23,4 +23,6 @@ public interface ReviewDBRepository extends JpaRepository<ReviewDBEntity, UUID> 
             @Param("targetIds") List<UUID> targetIds,
             @Param("targetType") ReviewTargetType targetType
     );
+
+    List<ReviewDBEntity> findAllByTargetId(UUID targetId);
 }

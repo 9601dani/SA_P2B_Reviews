@@ -1,9 +1,9 @@
-package com.eatsleep.reviews.review.application.usecase;
+package com.eatsleep.reviews.review.application.usecase.listrevies;
 
 import com.eatsleep.reviews.common.application.annotations.UseCase;
-import com.eatsleep.reviews.review.application.ports.input.ListAllRoomsReviewsByCinemaIdInputPort;
+import com.eatsleep.reviews.review.application.ports.input.ListAllSnacksReviewsByCinemaIdInputPort;
 import com.eatsleep.reviews.review.application.ports.output.FindingAllReviewsByTargetsIdsOutputPort;
-import com.eatsleep.reviews.review.application.ports.output.FindingAllRoomsByCinemaIdOutputPort;
+import com.eatsleep.reviews.review.application.ports.output.FindingAllSnacksByCinemaIdOutputPort;
 import com.eatsleep.reviews.review.domain.enums.ReviewTargetType;
 import com.eatsleep.reviews.review.domain.model.ReviewDomainEntity;
 import com.eatsleep.reviews.review.domain.model.TargetTypeReviewsDomainEntity;
@@ -14,16 +14,16 @@ import java.util.UUID;
 
 @UseCase
 @RequiredArgsConstructor
-public class ListAllRoomsReviewsByCinemaIdUseCase implements ListAllRoomsReviewsByCinemaIdInputPort {
+public class ListAllSnacksReviewsByCinemaIdUseCase implements ListAllSnacksReviewsByCinemaIdInputPort {
 
     private final FindingAllReviewsByTargetsIdsOutputPort findingAllReviewsByTargetsIdsOutputPort;
-    private final FindingAllRoomsByCinemaIdOutputPort findingAllRoomsByCinemaIdOutputPort;
+    private final FindingAllSnacksByCinemaIdOutputPort findingAllSnacksByCinemaIdOutputPort;
 
     @Override
-    public List<TargetTypeReviewsDomainEntity> listAllRoomsReviewsByCinemaId(UUID cinemaId) {
+    public List<TargetTypeReviewsDomainEntity> listAllSnacksReviewsByCinema(UUID cinemaId) {
         // list of room IDs
-        List<TargetTypeReviewsDomainEntity> rooms = findingAllRoomsByCinemaIdOutputPort.findAllByCinemaId(cinemaId);
-        List<UUID> roomsId = rooms.stream()
+        List<TargetTypeReviewsDomainEntity> snacks = findingAllSnacksByCinemaIdOutputPort.findAllSnacksByCinemaId(cinemaId);
+        List<UUID> roomsId = snacks.stream()
                 .map(TargetTypeReviewsDomainEntity::getId)
                 .toList();
 
@@ -32,13 +32,13 @@ public class ListAllRoomsReviewsByCinemaIdUseCase implements ListAllRoomsReviews
                 .findingAllReviewsByTargetsIdsOutputPort(roomsId, ReviewTargetType.ROOM);
 
         // assign reviews to each room
-        for (TargetTypeReviewsDomainEntity room : rooms) {
+        for (TargetTypeReviewsDomainEntity snack : snacks) {
             List<ReviewDomainEntity> reviewsByRoom = reviews.stream()
-                    .filter(review -> review.getTargetId().equals(room.getId()))
+                    .filter(review -> review.getTargetId().equals(snack.getId()))
                     .toList();
-            room.setReviews(reviewsByRoom);
+            snack.setReviews(reviewsByRoom);
         }
 
-        return rooms;
+        return snacks;
     }
 }
