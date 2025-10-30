@@ -19,4 +19,20 @@ public class ReviewsPersistenceMapper {
             dbEntity.getTitle(), dbEntity.getRating(),
             dbEntity.getComment(), dbEntity.getCreatedAt(), dbEntity.getUpdatedAt());
     }
+
+    public ReviewDBEntity toDbEntity(ReviewDomainEntity entity) {
+        if (entity == null) { return  null; }
+
+        return ReviewDBEntity.builder()
+                .id(entity.getId())
+                .userId(entity.getUserId())
+                .targetId(entity.getTargetId())
+                .targetType(entity.getTargetType())
+                .title(entity.getTitle())
+                .rating(entity.getRating())
+                .comment(entity.getComment())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
+    }
 }

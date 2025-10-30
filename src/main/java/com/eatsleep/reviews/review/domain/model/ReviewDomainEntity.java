@@ -35,4 +35,15 @@ public class ReviewDomainEntity {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
+
+    public ReviewDomainEntity(UUID userId, UUID targetId, ReviewTargetType targetType, String title, int rating, String comment) {
+        this.userId = userId;
+        this.targetId = targetId;
+        this.targetType = targetType;
+        this.title = title;
+        this.rating = rating;
+        this.comment = comment;
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
 }

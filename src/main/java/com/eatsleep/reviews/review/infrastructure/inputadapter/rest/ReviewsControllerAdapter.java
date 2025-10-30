@@ -1,15 +1,20 @@
 package com.eatsleep.reviews.review.infrastructure.inputadapter.rest;
 
 import com.eatsleep.reviews.common.infrastructure.annotation.WebAdapter;
-import com.eatsleep.reviews.review.application.ports.input.DeleteReviewByIdInputPort;
-import com.eatsleep.reviews.review.application.ports.input.ListAllReviewsByTargetIdInputPort;
-import com.eatsleep.reviews.review.application.ports.input.ListAllRoomsReviewsByCinemaIdInputPort;
-import com.eatsleep.reviews.review.application.ports.input.ListAllSnacksReviewsByCinemaIdInputPort;
+import com.eatsleep.reviews.review.application.ports.input.*;
+import com.eatsleep.reviews.review.application.usecase.createreview.CreateReviewDto;
+import com.eatsleep.reviews.review.domain.model.ReviewDomainEntity;
+import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.ReviewRequestDto;
 import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.ReviewResponseDto;
 import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.TargetTypeReviewsResponseDto;
 import com.eatsleep.reviews.review.infrastructure.inputadapter.mapper.ReviewRestMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +31,7 @@ public class ReviewsControllerAdapter {
     private final ListAllSnacksReviewsByCinemaIdInputPort listAllSnacksReviewsByCinemaIdInputPort;
     private final DeleteReviewByIdInputPort deleteReviewByIdInputPort;
     private final ListAllReviewsByTargetIdInputPort listAllReviewsByTargetIdInputPort;
+    private final CreatingReviewInputPort creatingReviewInputPort;
 
     @GetMapping("/target/{targetId}")
     public ResponseEntity<List<ReviewResponseDto>> listAllReviewsByTargetId(@PathVariable UUID targetId) {
@@ -61,5 +67,25 @@ public class ReviewsControllerAdapter {
     public ResponseEntity<Void> deleteReviewById(@PathVariable UUID reviewId) {
         deleteReviewByIdInputPort.deleteReviewById(reviewId);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Registrar nueva review",
+            description = "Devuelve la información de la review correspondiente."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Review creada"),
+            @ApiResponse(responseCode = "404", description = "Review no creada")
+    })
+    @PostMapping
+    @Transactional
+    public ResponseEntity<ReviewResponseDto> createReview(@RequestBody ReviewRequestDto createRequest) {
+        CreateReviewDto objectAdaptedFromRestToDomain = createRequest.toDomain();
+
+        ReviewDomainEntity newRev = creatingReviewInputPort.save(objectAdaptedFromRestToDomain);
+
+        ReviewResponseDto response = mapper.toReviewResponseDto(newRev);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
