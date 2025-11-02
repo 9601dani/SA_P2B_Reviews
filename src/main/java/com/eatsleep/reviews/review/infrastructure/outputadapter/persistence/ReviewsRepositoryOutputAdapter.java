@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,12 +20,13 @@ import java.util.UUID;
 @PersistenceAdapter
 @RequiredArgsConstructor
 public class ReviewsRepositoryOutputAdapter implements FindingAllReviewsByTargetsIdsOutputPort, DeleteReviewByIdOutputPort,
-        FindingReviewByIdOutputPort, FindingAllReviewsByTargetIdOutputPort, StoringReviewOutputPort {
+        FindingReviewByIdOutputPort, FindingAllReviewsByTargetIdOutputPort, StoringReviewOutputPort, FindingAllReviewsByTargetsIdsRangeOutputPort {
 
     private final ReviewDBRepository reviewDBRepository;
     private final ReviewsPersistenceMapper reviewsPersistenceMapper;
 
     @Override
+    @Transactional(readOnly = true)
     public List<ReviewDomainEntity> findingAllReviewsByTargetsIdsOutputPort(List<UUID> targetIds, ReviewTargetType targetType) {
         return reviewDBRepository.findAllByTargetIdsAndTargetType(targetIds, targetType)
                 .stream()
@@ -59,5 +62,15 @@ public class ReviewsRepositoryOutputAdapter implements FindingAllReviewsByTarget
 
         return reviewsPersistenceMapper.toDomainEntity(savedReviewDB);
 
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReviewDomainEntity> findAllByTargetIdsAndTargetTypeAndCreatedAtRange(List<UUID> targetIds, ReviewTargetType targetType, Instant startDate, Instant endDate) {
+        return reviewDBRepository
+                .findAllByTargetIdsAndTargetTypeAndCreatedAtRange(targetIds, targetType, startDate, endDate)
+                .stream()
+                .map(reviewsPersistenceMapper::toDomainEntity)
+                .toList();
     }
 }

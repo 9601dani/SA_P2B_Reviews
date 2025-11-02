@@ -3,7 +3,9 @@ package com.eatsleep.reviews.review.infrastructure.inputadapter.rest;
 import com.eatsleep.reviews.common.infrastructure.annotation.WebAdapter;
 import com.eatsleep.reviews.review.application.ports.input.*;
 import com.eatsleep.reviews.review.application.usecase.createreview.CreateReviewDto;
+import com.eatsleep.reviews.review.application.usecase.reporting.ReportingRangeDto;
 import com.eatsleep.reviews.review.domain.model.ReviewDomainEntity;
+import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.ReportingRangeRequestDto;
 import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.ReviewRequestDto;
 import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.ReviewResponseDto;
 import com.eatsleep.reviews.review.infrastructure.inputadapter.dto.TargetTypeReviewsResponseDto;
@@ -11,6 +13,7 @@ import com.eatsleep.reviews.review.infrastructure.inputadapter.mapper.ReviewRest
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +35,7 @@ public class ReviewsControllerAdapter {
     private final DeleteReviewByIdInputPort deleteReviewByIdInputPort;
     private final ListAllReviewsByTargetIdInputPort listAllReviewsByTargetIdInputPort;
     private final CreatingReviewInputPort creatingReviewInputPort;
+    private final ReportingReviewsRoomsByCinemaIdRangeInputPort reportingReviewsRoomsByCinemaIdRangeInputPort;
 
     @GetMapping("/target/{targetId}")
     public ResponseEntity<List<ReviewResponseDto>> listAllReviewsByTargetId(@PathVariable UUID targetId) {
@@ -88,4 +92,29 @@ public class ReviewsControllerAdapter {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    // reportes
+    @PostMapping("/reports/range/cinema/rooms")
+    public ResponseEntity<List<TargetTypeReviewsResponseDto>> reportReviewsRoomsByCinemaIdRange(@RequestBody @Valid ReportingRangeRequestDto request) {
+
+        ReportingRangeDto reportCase = request.toCase();
+        var report = reportingReviewsRoomsByCinemaIdRangeInputPort
+                .reportingReviewsRoomsByCinemaIdRange(reportCase)
+                .stream()
+                .map(mapper::toTargetTypeReviewsResponseDto)
+                .toList();
+
+        return ResponseEntity.ok(report);
+    }
+
+    @GetMapping("/reports/cinema/{cinemaId}/rooms")
+    public ResponseEntity<List<TargetTypeReviewsResponseDto>> reportReviewsRoomsByCinemaId(@PathVariable UUID cinemaId) {
+        List<TargetTypeReviewsResponseDto> list = listAllRoomsReviewsByCinemaIdInputPort
+                .listAllRoomsReviewsByCinemaId(cinemaId)
+                .stream()
+                .map(mapper::toTargetTypeReviewsResponseDto)
+                .toList();
+        return ResponseEntity.ok(list);
+    }
+
 }
