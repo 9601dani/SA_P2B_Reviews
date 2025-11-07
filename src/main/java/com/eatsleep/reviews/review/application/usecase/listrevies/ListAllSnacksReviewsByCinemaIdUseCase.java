@@ -29,7 +29,7 @@ public class ListAllSnacksReviewsByCinemaIdUseCase implements ListAllSnacksRevie
 
         // fetch reviews by room IDs
         List<ReviewDomainEntity> reviews = findingAllReviewsByTargetsIdsOutputPort
-                .findingAllReviewsByTargetsIdsOutputPort(roomsId, ReviewTargetType.ROOM);
+                .findingAllReviewsByTargetsIdsOutputPort(roomsId, ReviewTargetType.SNACK);
 
         // assign reviews to each room
         for (TargetTypeReviewsDomainEntity snack : snacks) {
